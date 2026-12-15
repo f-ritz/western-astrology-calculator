@@ -6,7 +6,7 @@ import tkinter as tk
 from tkinter import ttk, messagebox, filedialog
 from astro_core import (Birth, chart, zodiac, utc_jd, utc_label, positions, aspects, synastry,
                         composite, transits, solar_return, progressed_jd, station_scan,
-                        range_positions, SYSTEMS, DEFAULT_ORBS, VERSION)
+                        range_positions, aspect_scan, BODIES, ASPECT_NAMES, SYSTEMS, DEFAULT_ORBS, VERSION)
 from chart_report import write_pdf, chart_lines
 
 class BirthForm(ttk.Frame):
@@ -180,8 +180,21 @@ class App(tk.Tk):
             ttk.Label(left,text=name).pack(anchor="w");ttk.Entry(left,textvariable=v,width=30).pack(fill="x",pady=(2,10))
         ttk.Button(left,text="Find planetary stations",command=lambda:self.safe(self.stations)).pack(fill="x",pady=5)
         ttk.Button(left,text="Export ephemeris CSV…",command=lambda:self.safe(self.research)).pack(fill="x",pady=5)
-        ttk.Label(left,text="Gregorian calendar. Station search: up to 10 years.\nCSV: up to 10,001 sample epochs.",wraplength=300).pack(anchor="w",pady=10)
+        ttk.Separator(left).pack(fill="x",pady=8)
+        ttk.Label(left,text="Exact aspect search",style="Heading.TLabel").pack(anchor="w")
+        self.moving=tk.StringVar(value="Venus");self.otherbody=tk.StringVar(value="Mars");self.aspect=tk.StringVar(value="Conjunction");self.fixed=tk.BooleanVar(value=False)
+        for label,var,values in [("Moving body",self.moving,list(BODIES)),("Second body",self.otherbody,list(BODIES)),("Aspect",self.aspect,list(ASPECT_NAMES.values()))]:
+            ttk.Label(left,text=label).pack(anchor="w")
+            ttk.Combobox(left,textvariable=var,values=values,state="readonly",width=26).pack(fill="x",pady=2)
+        ttk.Checkbutton(left,text="Use fixed natal position of second body",variable=self.fixed).pack(anchor="w",pady=4)
+        ttk.Button(left,text="Find exact aspects",command=lambda:self.safe(self.events)).pack(fill="x",pady=4)
         self.rout=self.output(tab)
+    def events(self):
+        a,b=self.epoch(self.start.get()),self.epoch(self.end.get())
+        moving,other=self.moving.get(),self.otherbody.get()
+        angle=next(k for k,v in ASPECT_NAMES.items() if v==self.aspect.get())
+        fixed=chart(self.natal.get(),self.system.get(),self.orbs())["positions"][other]["longitude"] if self.fixed.get() else None
+        self.background("Scanning aspects",lambda:aspect_scan(a,b,moving,other,angle,fixed),lambda r:self.show(self.rout,"\n".join(utc_label(j) for j in r) or "No exact crossings."))
     def stations(self):
         a,b=self.epoch(self.start.get()),self.epoch(self.end.get())
         self.background("Scanning stations",lambda:station_scan(a,b),lambda r:self.show(self.rout,"\n".join(f"{utc_label(x['jd_ut'])}  {x['body']:10} {x['station']}" for x in r) or "No stations."))
