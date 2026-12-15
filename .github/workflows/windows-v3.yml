@@ -36,7 +36,8 @@ jobs:
           $p = Start-Process -FilePath (Resolve-Path dist/Western_Astrology_Calculator.exe) -ArgumentList '--self-test' -Wait -PassThru
           if ($p.ExitCode -ne 0) { throw "Packaged smoke test failed: $($p.ExitCode)" }
       - name: Collect corresponding Swiss Ephemeris source
-        run: python -m pip download --no-deps --no-binary=:all: --dest dist pyswisseph==2.10.3.2
+        run: |
+          python -m pip download --no-deps --no-binary=:all: --dest dist pyswisseph==2.10.3.2
       - name: Generate SHA256 checksum
         shell: pwsh
         run: |
