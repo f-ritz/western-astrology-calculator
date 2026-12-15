@@ -1,0 +1,67 @@
+name: Windows release
+on:
+  push:
+    branches: [main]
+    paths:
+      - '**.py'
+      - 'requirements.txt'
+      - 'astrology.spec'
+      - '.github/workflows/windows-v3.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: windows-v3
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          architecture: x64
+          cache: pip
+      - name: Install pinned dependencies
+        run: python -m pip install -r requirements.txt pyinstaller==6.11.1
+      - name: Test calculation engine and PDF generation
+        run: python -m unittest discover -v
+      - name: Build standalone executable
+        run: python build_exe.py
+      - name: Smoke test packaged executable
+        shell: pwsh
+        run: |
+          $p = Start-Process -FilePath (Resolve-Path dist/Western_Astrology_Calculator.exe) -ArgumentList '--self-test' -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw "Packaged smoke test failed: $($p.ExitCode)" }
+      - name: Collect corresponding Swiss Ephemeris source
+        run: python -m pip download --no-deps --no-binary=:all: --dest dist pyswisseph==2.10.3.2
+      - name: Generate SHA256 checksum
+        shell: pwsh
+        run: |
+          $hash = (Get-FileHash dist/Western_Astrology_Calculator.exe -Algorithm SHA256).Hash.ToLower()
+          "$hash  Western_Astrology_Calculator.exe" | Out-File -Encoding ascii dist/SHA256SUMS.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Western-Astrology-Calculator-Windows-x64
+          path: |
+            dist/Western_Astrology_Calculator.exe
+            dist/SHA256SUMS.txt
+            dist/pyswisseph*
+          if-no-files-found: error
+      - name: Publish tested build
+        if: github.ref == 'refs/heads/main'
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $tag = "v3.0.0-$($env:GITHUB_SHA.Substring(0,8))"
+          $files = @("dist/Western_Astrology_Calculator.exe", "dist/SHA256SUMS.txt") + @(Get-ChildItem dist/pyswisseph* | ForEach-Object FullName)
+          gh release view $tag 2>$null
+          if ($LASTEXITCODE -eq 0) {
+            gh release upload $tag @files --clobber
+          } else {
+            gh release create $tag @files --target $env:GITHUB_SHA --title "Western Astrology Calculator 3.0 (Windows x64)" --notes "Numerical chart workstation. Native Windows GUI, chart-only PDF, transit and research tools. Automated engine and packaged smoke tests passed. Unsigned executable. Combined executable distributed under AGPL-3.0; matching source is in this tag and the attached PySwissEph source archive."
+          }
+          if ($LASTEXITCODE -ne 0) { throw "Release publication failed" }
