@@ -13,29 +13,16 @@ jobs:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
     steps:
-      - name: Preserve tested executable and consolidate release
+      - name: Verify and retain final release
         shell: bash
         run: |
           set -euo pipefail
           old=v3.0.0-b9c0ba27
           final=v3.0.0-b3d2b406
-          canonical=v3.0.0
-          expected=b3d2b406ad49fd8516f0bd2d22fd4e47b9402d45
-          if ! gh release view "$canonical" >/dev/null 2>&1; then
-            gh release view "$final" >/dev/null
-            if ! gh api "repos/$GH_REPO/git/ref/tags/$canonical" >/dev/null 2>&1; then
-              gh api --method POST "repos/$GH_REPO/git/refs" -f ref="refs/tags/$canonical" -f sha="$expected"
-            fi
-            gh release edit "$final" --tag "$canonical" --title "Western Astrology Calculator v3.0.0" --latest
-          fi
-          actual="$(gh api "repos/$GH_REPO/git/ref/tags/$canonical" --jq .object.sha)"
-          test "$actual" = "$expected"
-          digest="$(gh api "repos/$GH_REPO/releases/tags/$canonical" --jq '.assets[] | select(.name == "Western_Astrology_Calculator.exe") | .digest')"
+          digest="$(gh api "repos/$GH_REPO/releases/tags/$final" --jq '.assets[] | select(.name == "Western_Astrology_Calculator.exe") | .digest')"
           test "$digest" = "sha256:da0a9aed3902e53c6a9a51355f6ec1ed367871b742f5e29161192aea0d335666"
+          gh release edit "$final" --title "Western Astrology Calculator v3.0.0" --latest
           if gh release view "$old" >/dev/null 2>&1; then
-            gh release delete "$old" --cleanup-tag --yes
+            gh release delete "$old" --yes
           fi
-          if gh api "repos/$GH_REPO/git/ref/tags/$final" >/dev/null 2>&1; then
-            gh api --method DELETE "repos/$GH_REPO/git/refs/tags/$final"
-          fi
-          gh release view "$canonical" --json tagName,name,url,assets
+          gh release list
