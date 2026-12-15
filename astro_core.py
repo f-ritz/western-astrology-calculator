@@ -123,6 +123,12 @@ def patterns(points,orbs=None):
         if sorted(x for x in e if x is not None)==[90,90,90,90,180,180]: out.append(("Grand cross",group))
     return out
 
+def angle_points(angles):
+    return {n:{"longitude":x,"speed":0} for n,x in angles.items()}
+
+def chart_points(c):
+    return {**c["positions"],**angle_points(c["angles"])}
+
 def chart(b,system="Placidus",orbs=None,jd_override=None):
     if not (isfinite(b.latitude) and isfinite(b.longitude) and -90<b.latitude<90 and -180<=b.longitude<=180):
         raise ValueError("Enter valid latitude and longitude.")
@@ -141,18 +147,23 @@ def chart(b,system="Placidus",orbs=None,jd_override=None):
         for v in p.values(): v["house"]=house_of(v["longitude"],cusps)
     phase=(p["Moon"]["longitude"]-p["Sun"]["longitude"])%360
     phases=("New","Waxing crescent","First quarter","Waxing gibbous","Full","Waning gibbous","Last quarter","Waning crescent")
+    # Angle movement is not derived from planetary longitude speeds.
+    natal_aspects=aspects(p,orbs=orbs)
+    natal_aspects.extend({**row,"motion":"N/A"} for row in aspects(p,angle_points(angles),orbs))
+    natal_aspects.sort(key=lambda row:row["orb"])
+    pattern_points={**p,**angle_points({n:x for n,x in angles.items() if n in ("ASC","MC")})}
     # Nearest of eight phase sectors, not an exact phase-event timestamp.
     return {"birth":asdict(b),"jd_ut":jd,"utc_offset_hours":offset,"unknown_time":unknown,"house_system":system,
-            "positions":p,"houses":cusps,"angles":angles,"aspects":aspects(p,orbs=orbs),"patterns":patterns(p,orbs),
+            "positions":p,"houses":cusps,"angles":angles,"aspects":natal_aspects,"patterns":patterns(pattern_points,orbs),
             "moon_phase":{"elongation":phase,"sector":phases[int((phase+22.5)//45)%8]},
             "ephemeris":"Swiss Ephemeris / Moshier analytical","orbs":DEFAULT_ORBS if orbs is None else orbs}
 
 def synastry(a,b,orbs=None):
-    return aspects(a["positions"],b["positions"],orbs)
+    return [{**r,"motion":"N/A"} for r in aspects(chart_points(a),chart_points(b),orbs)]
 
 def transits(natal,jd,orbs=None):
     # Natal longitudes are fixed; applying/separating reflects moving transit only.
-    fixed={n:{**p,"speed":0} for n,p in natal["positions"].items()}
+    fixed={n:{**p,"speed":0} for n,p in chart_points(natal).items()}
     return aspects(positions(jd),fixed,orbs)
 
 def composite(a,b,orbs=None):
@@ -224,7 +235,7 @@ def aspect_scan(start,end,moving,other,angle,natal_lon=None):
     If natal_lon is supplied, the second body is fixed at the natal longitude.
     """
     if not 0<end-start<=3660: raise ValueError("Aspect search range: up to ten years.")
-    if moving not in BODIES or other not in BODIES or angle not in ASPECT_NAMES:
+    if moving not in BODIES or (other not in BODIES and (natal_lon is None or other not in ("ASC","MC","DSC","IC"))) or angle not in ASPECT_NAMES:
         raise ValueError("Select valid bodies and aspect.")
     if moving==other and natal_lon is None: raise ValueError("Choose distinct moving bodies.")
     targets=[angle] if angle in (0,180) else [angle,-angle]

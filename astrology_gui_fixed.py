@@ -6,7 +6,7 @@ import tkinter as tk
 from tkinter import ttk, messagebox, filedialog
 from astro_core import (Birth, chart, zodiac, utc_jd, utc_label, positions, aspects, synastry,
                         composite, transits, solar_return, progressed_jd, station_scan,
-                        range_positions, aspect_scan, BODIES, ASPECT_NAMES, SYSTEMS, DEFAULT_ORBS, VERSION)
+                        range_positions, aspect_scan, chart_points, BODIES, ASPECT_NAMES, SYSTEMS, DEFAULT_ORBS, VERSION)
 from chart_report import write_pdf, chart_lines
 
 class BirthForm(ttk.Frame):
@@ -113,6 +113,8 @@ class App(tk.Tk):
         self.nout=self.output(tab)
         self.show(self.nout,"Enter birth details, then select Calculate natal chart.")
     def calculate(self):
+        self.latest=None
+        self.show(self.nout,"Calculating…")
         self.latest=chart(self.natal.get(),self.system.get(),self.orbs())
         self.show(self.nout,"\n".join(("\n" if k=="head" else "")+s if k!="rule" else "-"*62 for k,s in chart_lines(self.latest)))
         self.status.set("Natal chart calculated. PDF and JSON export available.")
@@ -183,7 +185,7 @@ class App(tk.Tk):
         ttk.Separator(left).pack(fill="x",pady=8)
         ttk.Label(left,text="Exact aspect search",style="Heading.TLabel").pack(anchor="w")
         self.moving=tk.StringVar(value="Venus");self.otherbody=tk.StringVar(value="Mars");self.aspect=tk.StringVar(value="Conjunction");self.fixed=tk.BooleanVar(value=False)
-        for label,var,values in [("Moving body",self.moving,list(BODIES)),("Second body",self.otherbody,list(BODIES)),("Aspect",self.aspect,list(ASPECT_NAMES.values()))]:
+        for label,var,values in [("Moving body",self.moving,list(BODIES)),("Second body",self.otherbody,list(BODIES)+["ASC","MC","DSC","IC"]),("Aspect",self.aspect,list(ASPECT_NAMES.values()))]:
             ttk.Label(left,text=label).pack(anchor="w")
             ttk.Combobox(left,textvariable=var,values=values,state="readonly",width=26).pack(fill="x",pady=2)
         ttk.Checkbutton(left,text="Use fixed natal position of second body",variable=self.fixed).pack(anchor="w",pady=4)
@@ -193,7 +195,11 @@ class App(tk.Tk):
         a,b=self.epoch(self.start.get()),self.epoch(self.end.get())
         moving,other=self.moving.get(),self.otherbody.get()
         angle=next(k for k,v in ASPECT_NAMES.items() if v==self.aspect.get())
-        fixed=chart(self.natal.get(),self.system.get(),self.orbs())["positions"][other]["longitude"] if self.fixed.get() else None
+        fixed=None
+        if self.fixed.get():
+            points=chart_points(chart(self.natal.get(),self.system.get(),self.orbs()))
+            if other not in points:raise ValueError("This natal angle is unavailable without an exact birth time.")
+            fixed=points[other]["longitude"]
         self.background("Scanning aspects",lambda:aspect_scan(a,b,moving,other,angle,fixed),lambda r:self.show(self.rout,"\n".join(utc_label(j) for j in r) or "No exact crossings."))
     def stations(self):
         a,b=self.epoch(self.start.get()),self.epoch(self.end.get())

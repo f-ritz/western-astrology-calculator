@@ -16,6 +16,15 @@ class Calculations(unittest.TestCase):
         self.assertEqual(len(c["houses"]),12)
         self.assertEqual(len(c["angles"]),4)
         self.assertTrue(all(1<=p["house"]<=12 for p in c["positions"].values()))
+    def test_angle_aspects_and_exact_events(self):
+        c=chart(birth())
+        self.assertTrue(any(r["b"] in c["angles"] for r in c["aspects"]))
+        self.assertTrue(all(r["motion"]=="N/A" for r in c["aspects"] if r["b"] in c["angles"]))
+        events=aspect_scan(2451545,2451580,"Moon","Sun",0)
+        self.assertGreaterEqual(len(events),1)
+        for j in events:
+            p=positions(j)
+            self.assertLess(separation(p["Moon"]["longitude"],p["Sun"]["longitude"]),1e-4)
     def test_range(self):
         for year in (1000,1500,1900,2000,2200):
             c=chart(birth(f"{year}-01-01"))

@@ -5,7 +5,7 @@ from reportlab.lib.pagesizes import letter
 from astro_core import zodiac, utc_label
 
 def ascii_text(s):
-    return str(s).replace("°"," deg ").replace("–","-").replace("—","-").encode("latin-1","replace").decode("latin-1")
+    return str(s).replace("–","-").replace("—","-").encode("latin-1","replace").decode("latin-1")
 
 def chart_lines(c):
     b=c["birth"]
@@ -33,7 +33,7 @@ def chart_lines(c):
     for x in c["aspects"]:
         out.append(("text",f"{x['a']:<13}{x['aspect']:<14}{x['b']:<13}{x['orb']:>7.2f}  {x['motion']}"))
     if not c["aspects"]: out.append(("text","None within selected orbs."))
-    out += [("head","05 / LUNAR PHASE AND GEOMETRY"),("text",f"Moon phase sector: {c['moon_phase']['sector']}"),
+    out += [("text","N/A = movement not computed for chart angles."),("head","05 / LUNAR PHASE AND GEOMETRY"),("text",f"Moon phase sector: {c['moon_phase']['sector']}"),
             ("text",f"Sun-Moon elongation: {c['moon_phase']['elongation']:.2f} deg")]
     for n,group in c["patterns"]: out.append(("text",f"{n}: {', '.join(group)}"))
     if not c["patterns"]: out.append(("text","No T-square, grand trine or grand cross within orbs."))
@@ -62,17 +62,24 @@ def write_pdf(c,path):
         y=h-111
     new_page()
     import textwrap
+    section=""
     for kind,s in chart_lines(c):
         s=ascii_text(s)
         if kind=="head":
-            if y<100: new_page()
+            if s=="04 / NATAL ASPECTS" or y<100: new_page()
+            section=s
             y-=8; pdf.setFont("Courier-Bold",11); pdf.drawString(49,y,s); y-=17
         elif kind=="rule":
             if y<72: new_page()
             pdf.line(49,y+5,w-49,y+5); y-=8
         else:
             for line in textwrap.wrap(s,width=81,replace_whitespace=False,drop_whitespace=False) or [""]:
-                if y<72: new_page()
+                if y<72:
+                    new_page()
+                    if section=="04 / NATAL ASPECTS":
+                        pdf.setFont("Courier-Bold",11);pdf.drawString(49,y,"04 / NATAL ASPECTS (CONT.)");y-=19
+                        pdf.setFont("Courier",10);pdf.drawString(49,y,f"{'BODY A':<13}{'ASPECT':<14}{'BODY B':<13}{'ORB':>7}  MOTION");y-=10
+                        pdf.line(49,y+3,w-49,y+3);y-=12
                 pdf.setFont("Courier",10); pdf.drawString(49,y,line); y-=13
     pdf.save()
     return path
