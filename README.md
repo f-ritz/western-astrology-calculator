@@ -1,106 +1,39 @@
 # Western Astrology Calculator
 
-A desktop GUI (and CLI) tool that calculates a full Western (tropical) natal chart using accurate geolocation + timezone data and the excellent [Kerykeion](https://github.com/g-battaglia/kerykeion) library.
+**Astral Bureau · Numerical chart workstation · v3.0**
 
-## Key Features (v2.0)
+Native Windows desktop software for tropical astrology. Calculates chart data; does not provide interpretations.
 
-- Accurate natal chart for any birth date/time/place (offline ephemeris after first setup)
-- Handles "unknown birth time" (defaults to noon with big warning — house/angle accuracy suffers)
-- **Primary output: Professional PDF report** including:
-  - Birth details
-  - Summary tables with proper headers (planetary positions with full sign names, aspects, houses displayed cleanly as "House X")
-  - **Visual pie charts** for Elemental proportions (Fire: red/orange, Air: light gray, Water: mid blue, Earth: nice green) and Quality/Modality proportions (Cardinal: red, Fixed: green, Mutable: nice blue) — centered with left-aligned keys
-  - Detailed interpretive breakdown: planet-by-planet (sign + house + retrograde notes + aspects) using editable interpretations
-  - Ascendant (Rising) and Midheaven interpretations
-  - The actual birth chart wheel image on its **own dedicated page at the end**
-- Separate high-quality **SVG** of the natal chart wheel always saved (vector, scalable, open in browser or editor)
-- **All output files written to your Desktop** for instant access
-- Modern native Windows GUI appearance (uses `ttk` + `sv-ttk` Sun Valley theme — no more heavy customtkinter styling)
-- Fully **editable interpretations database** in `interpretations.py` (planet sign/house placements, aspects, Ascendant, Midheaven, retrograde notes) — sourced from Cafe Astrology with placeholders for your own research as an astrologer
-- CLI available for simple text-based use
-- Cross-platform source + easy Windows EXE builds
+## Download
 
-## Run from source (recommended for Mac + Linux, also works on Windows)
+[Windows releases](https://github.com/f-ritz/western-astrology-calculator/releases) · Windows x64, standalone executable.
 
-```bash
-# 1. Clone
-git clone https://github.com/yourname/western-astrology-calculator.git
-cd western-astrology-calculator
+## Features
 
-# 2. Create a venv (strongly recommended)
-python -m venv .venv
-# Windows:
-.venv\Scripts\activate
-# macOS / Linux:
-source .venv/bin/activate
+- Natal charts: planets, true lunar node, angles, seven house systems, aspects, custom orbs, lunar phase and aspect geometry.
+- Synastry and planetary midpoint composites; transit snapshots, solar returns and secondary progressions.
+- Planetary station searches and time-series ephemeris CSV exports.
+- Text-only Astral Bureau natal chart PDFs and structured JSON records.
+- Explicit coordinates and time zones; online lookup requires confirmation. Unknown birth time omits houses and angles.
 
-# 3. Install deps
-pip install -r requirements.txt
+## Run from source
 
-# 4. Launch the GUI
+Requires Python 3.11. From the repository root:
+
+```powershell
+py -3.11 -m venv .venv
+.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
 python astrology_gui_fixed.py
-
-# Or the simple CLI
-python astrology_calculator.py
 ```
 
-## Build standalone Windows app (no Python needed on end-user machine)
+CLI: `python astrology_calculator.py --help`. Tests: `python -m unittest discover -v`.
+Build on Windows: `pip install pyinstaller==6.11.1`, then `python build_exe.py`.
 
-You must run the build **on Windows** (PyInstaller does not cross-compile GUI binaries well).
+## Calculation conventions
 
-```powershell
-pip install -r requirements.txt
-pip install pyinstaller
-python build_exe.py
-```
-
-- Produces `Western_Astrology_Calculator.exe` in the `dist` folder (single-file by default)
-
-You can also use the spec directly:
-
-```powershell
-pyinstaller astrology.spec
-```
-
-**Note on icons**: Only `icon.ico` is currently in the repo.
-
-## Where the files go
-
-After you click "Generate Natal Chart", look on your **Desktop**:
-
-```
-YourName_1990-05-15_natal_report.pdf   ← Main formatted report (tables, pie charts, detailed interps, chart image on last page)
-YourName_1990-05-15_natal.svg          ← High-quality vector birth chart wheel
-```
-
-A message in the app tells you the exact path.
-
-If birth time was left blank/unknown, files get a `_noon_time` suffix and prominent warnings.
-
-Legacy TXT/HTML buttons may appear for compatibility but are no longer primary.
-
-## Notes / Limitations
-
-- The SVG wheel generation can be CPU intensive the first time; subsequent runs are usually fast.
-- For highest house accuracy you really do need the exact birth time (minutes matter for the Ascendant).
-- Location uses Nominatim (OpenStreetMap). If it fails it silently falls back to Lincoln, Nebraska.
-- This is Western tropical astrology only (no sidereal, no Chinese, no numerology).
-- `cairosvg` (for embedding a PNG version of the chart in the PDF) is optional — the app and PDF work fully without it (SVG is always available separately). It can be tricky to bundle into EXEs.
-- Interpretations are a starter set based on Cafe Astrology (public material). Edit `interpretations.py` freely for your own research.
-
-## Project layout (main files)
-
-- `astrology_gui_fixed.py` — the current GUI (packaged). Uses standard `ttk` + `sv-ttk` for native Windows appearance.
-- `astrology_calculator.py` — simple terminal/CLI version
-- `interpretations.py` — **editable database** for all planet sign/house, aspect, Ascendant, Midheaven, and retrograde interpretations
-- `build_exe.py` — PyInstaller driver (Windows-focused)
-- `astrology.spec` — advanced PyInstaller spec (collects kerykeion + pyswisseph data)
-- `requirements.txt` — runtime deps (reportlab for PDF, sv-ttk for GUI, etc.)
-- `build.bat` — convenience builder for Windows (optional)
-- `icon.ico` — app icon
+Tropical geocentric Swiss Ephemeris / Moshier analytical positions. Input years 1000–2200; Gregorian (proleptic) or Julian birth dates. Before 1900, provide a documented local-to-UT offset; historical civil time is not inferred. Modern IANA time zones use pinned tzdata (Windows); DST gaps are rejected and ambiguous times require a choice. Future legal time-zone rules are estimates. Unknown time uses noon and time-sensitive positions remain approximate. Polar house systems may be unavailable. Composites are planetary midpoint charts, not Davison charts. Solar returns use the birth location. Secondary progression is day-for-year. No interpretation or empirical predictive claims are included.
 
 ## License
 
-See LICENSE.
-
-For entertainment/educational purposes. Interpretation of astrological data is the responsibility of the practitioner.
+Original application source: MIT (see [LICENSE](LICENSE)). The Swiss Ephemeris dependency is AGPL-3.0 or commercially licensed; see [dependency notice](DEPENDENCIES.md) for distribution terms and upstream source. Distributed builds incorporating the AGPL dependency are provided under AGPL-3.0 terms.
