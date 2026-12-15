@@ -206,7 +206,7 @@ def station_scan(start,end,names=("Mercury","Venus","Mars","Jupiter","Saturn","U
 def utc_label(jd):
     y,m,d,h=swe.revjul(jd,swe.GREG_CAL)
     minute=round(h*60)
-    if minute==1440: return utc_label(jd+1/1440)
+    if minute==1440: return utc_label(swe.julday(y,m,d,0,swe.GREG_CAL)+1)
     return f"{y:04d}-{m:02d}-{d:02d} {minute//60:02d}:{minute%60:02d} UTC"
 
 def range_positions(start,end,step=1):
@@ -218,3 +218,34 @@ def range_positions(start,end,step=1):
         for name,v in positions(jd).items():
             yield {"jd_ut":jd,"utc":utc_label(jd),"body":name,**v}
         i+=1
+
+def aspect_scan(start,end,moving,other,angle,natal_lon=None):
+    """Exact geocentric aspect epochs; scan at 6-hour intervals and bisect crossings.
+    If natal_lon is supplied, the second body is fixed at the natal longitude.
+    """
+    if not 0<end-start<=3660: raise ValueError("Aspect search range: up to ten years.")
+    if moving not in BODIES or other not in BODIES or angle not in ASPECT_NAMES:
+        raise ValueError("Select valid bodies and aspect.")
+    if moving==other and natal_lon is None: raise ValueError("Choose distinct moving bodies.")
+    targets=[angle] if angle in (0,180) else [angle,-angle]
+    def lon(j,n):return swe.calc_ut(j,BODIES[n],FLAGS)[0][0]
+    def f(j,t):return signed(lon(j,moving)-(lon(j,other) if natal_lon is None else natal_lon)-t)
+    out=[]
+    for t in targets:
+        lo=start; v=f(lo,t)
+        while lo<end:
+            hi=min(lo+.25,end); w=f(hi,t)
+            if abs(v)<1e-9: out.append(lo)
+            if v*w<0 and abs(v-w)<180:
+                l,r=lo,hi
+                for _ in range(35):
+                    mid=(l+r)/2
+                    if (f(mid,t)<0)==(v<0):l=mid
+                    else:r=mid
+                out.append((l+r)/2)
+            lo,v=hi,w
+        if abs(v)<1e-9:out.append(end)
+    result=[]
+    for j in sorted(out):
+        if not result or abs(j-result[-1])>1e-5:result.append(j)
+    return result
