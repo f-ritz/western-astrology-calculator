@@ -5,7 +5,7 @@ from zoneinfo import ZoneInfo
 from math import isfinite
 import swisseph as swe
 
-VERSION = "3.0.1"
+VERSION = "3.0.2"
 SIGNS = ("Aries","Taurus","Gemini","Cancer","Leo","Virgo","Libra","Scorpio","Sagittarius","Capricorn","Aquarius","Pisces")
 BODIES = {"Sun":swe.SUN,"Moon":swe.MOON,"Mercury":swe.MERCURY,"Venus":swe.VENUS,"Mars":swe.MARS,"Jupiter":swe.JUPITER,"Saturn":swe.SATURN,"Uranus":swe.URANUS,"Neptune":swe.NEPTUNE,"Pluto":swe.PLUTO,"True Node":swe.TRUE_NODE}
 SYSTEMS = {"Placidus":b"P","Whole sign":b"W","Equal":b"E","Koch":b"K","Regiomontanus":b"R","Campanus":b"C","Porphyry":b"O"}

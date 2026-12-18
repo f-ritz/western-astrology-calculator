@@ -11,7 +11,7 @@
 [![Windows build](https://github.com/f-ritz/western-astrology-calculator/actions/workflows/windows-v3.yml/badge.svg)](https://github.com/f-ritz/western-astrology-calculator/actions/workflows/windows-v3.yml)
 [![License: MIT (source)](https://img.shields.io/badge/source-MIT-blue)](LICENSE)
 
-[**Download for Windows**](https://github.com/f-ritz/western-astrology-calculator/releases/latest/download/Western_Astrology_Calculator.exe) · [Release notes](https://github.com/f-ritz/western-astrology-calculator/releases/latest)
+[**Download Windows installer**](https://github.com/f-ritz/western-astrology-calculator/releases/latest/download/Western_Astrology_Calculator_Setup.exe) · [Portable EXE](https://github.com/f-ritz/western-astrology-calculator/releases/latest/download/Western_Astrology_Calculator.exe) · [Release notes](https://github.com/f-ritz/western-astrology-calculator/releases/latest)
 
 </div>
 
@@ -22,17 +22,22 @@ A standalone desktop application for calculating natal charts, comparing charts,
 | Requirement | Details |
 | --- | --- |
 | Operating system | Windows 10 or 11, 64-bit |
-| Runtime | Self-contained executable; Python is not required |
+| Runtime | Self-contained; Python is not required |
+| Permissions | Per-user installation; no administrator access required |
 | Network | Optional; required only for location lookup |
 
-1. Download `Western_Astrology_Calculator.exe` from the [latest release](https://github.com/f-ritz/western-astrology-calculator/releases/latest).
-2. Save the executable to a convenient location and launch it.
-3. Enter birth data or use location lookup, then review coordinates and time zone before calculating.
+1. Download `Western_Astrology_Calculator_Setup.exe` from the [latest release](https://github.com/f-ritz/western-astrology-calculator/releases/latest).
+2. Run the installer and follow the setup wizard. Choose an installation location and optionally create a desktop shortcut.
+3. Launch Western Astrology Calculator from the Start Menu. Enter birth data or use location lookup, then review coordinates and time zone before calculating.
 
-The executable is unsigned, so Windows may display a publisher warning. Verify the download against the release checksum before running it:
+The default installation is in `%LOCALAPPDATA%\Programs\Western Astrology Calculator`. New versions can be installed over the existing installation. To remove the program, use Windows Settings → Apps → Installed apps.
+
+For use without installation, download the portable `Western_Astrology_Calculator.exe` instead.
+
+Both downloads are unsigned, so Windows may display a publisher warning. Verify either against its release checksum:
 
 ```powershell
-Get-FileHash .\Western_Astrology_Calculator.exe -Algorithm SHA256
+Get-FileHash .\Western_Astrology_Calculator_Setup.exe -Algorithm SHA256
 ```
 
 Compare the result with `SHA256SUMS.txt` on the release page.
@@ -91,7 +96,16 @@ Run `astrology_calculator.py --help` for the complete argument reference.
 
 Alternatively, run `build.bat` to create the environment, test the engine and build the application.
 
-Output: `dist/Western_Astrology_Calculator.exe`. Release builds run automated numerical tests, verify the Windows icon resources and smoke-test the packaged executable before publication.
+Output: `dist/Western_Astrology_Calculator.exe`.
+
+To build the installer, install [Inno Setup 6.3 or later](https://jrsoftware.org/isinfo.php), activate the Python environment and run:
+
+```powershell
+.\.venv\Scripts\Activate.ps1
+powershell -ExecutionPolicy Bypass -File .\build_installer.ps1
+```
+
+Installer output: `dist/Western_Astrology_Calculator_Setup.exe`. Release builds run automated numerical tests, verify the executable icon resources, smoke-test the portable application, then test installation, shortcuts, the installed application and uninstallation before publication.
 
 ## Calculation conventions and limitations
 
