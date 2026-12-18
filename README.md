@@ -1,66 +1,113 @@
+<div align="center">
+
+<img src="icon.png" alt="Western Astrology Calculator icon" width="88">
+
 # Western Astrology Calculator
 
-**Astral Bureau · Desktop software for tropical astrology**
+**Desktop software for numerical tropical astrology and ephemeris research.**
 
-[![Windows x64](https://img.shields.io/badge/platform-Windows%20x64-0078D4)](https://github.com/f-ritz/western-astrology-calculator/releases) [![Release](https://img.shields.io/github/v/release/f-ritz/western-astrology-calculator)](https://github.com/f-ritz/western-astrology-calculator/releases/latest) [![Build](https://github.com/f-ritz/western-astrology-calculator/actions/workflows/windows-v3.yml/badge.svg)](https://github.com/f-ritz/western-astrology-calculator/actions/workflows/windows-v3.yml)
+[![Latest release](https://img.shields.io/github/v/release/f-ritz/western-astrology-calculator)](https://github.com/f-ritz/western-astrology-calculator/releases/latest)
+[![Windows x64](https://img.shields.io/badge/platform-Windows%20x64-0078D4)](https://github.com/f-ritz/western-astrology-calculator/releases/latest)
+[![Windows build](https://github.com/f-ritz/western-astrology-calculator/actions/workflows/windows-v3.yml/badge.svg)](https://github.com/f-ritz/western-astrology-calculator/actions/workflows/windows-v3.yml)
+[![License: MIT (source)](https://img.shields.io/badge/source-MIT-blue)](LICENSE)
 
-A standalone numerical workstation for natal charts, chart comparisons, transit calculations, and historical ephemeris research. Produces structured chart records without automated interpretation.
+[**Download for Windows**](https://github.com/f-ritz/western-astrology-calculator/releases/latest/download/Western_Astrology_Calculator.exe) · [Release notes](https://github.com/f-ritz/western-astrology-calculator/releases/latest)
 
-## Download
+</div>
 
-**[Download Windows executable](https://github.com/f-ritz/western-astrology-calculator/releases/latest/download/Western_Astrology_Calculator.exe)** · [Release notes and checksums](https://github.com/f-ritz/western-astrology-calculator/releases/latest)
+A standalone desktop application for calculating natal charts, comparing charts, studying transits and searching historical planetary events. It provides numerical results and structured exports without automated interpretation. Calculations run locally using Swiss Ephemeris.
 
-Windows x64. No Python installation required. The executable is unsigned.
+## Installation
 
-## Capabilities
-
-| Module | Functions |
+| Requirement | Details |
 | --- | --- |
-| Natal chart | Planetary positions, lunar node, angles, house cusps, aspects, lunar phase and aspect patterns |
-| Chart comparison | Synastry and planetary midpoint composites |
-| Forecasting | Transit snapshots, solar returns and secondary progressions |
-| Ephemeris | Exact aspect searches, planetary stations and historical time-series export |
-| Reporting | Monochrome natal chart PDF, JSON chart records and CSV ephemeris data |
+| Operating system | Windows 10 or 11, 64-bit |
+| Runtime | Self-contained executable; Python is not required |
+| Network | Optional; required only for location lookup |
 
-Seven house systems, configurable aspect orbs, confirmed location lookup, manual coordinates and time-zone input. Birth dates from 1000 to 2200 AD.
+1. Download `Western_Astrology_Calculator.exe` from the [latest release](https://github.com/f-ritz/western-astrology-calculator/releases/latest).
+2. Save the executable to a convenient location and launch it.
+3. Enter birth data or use location lookup, then review coordinates and time zone before calculating.
+
+The executable is unsigned, so Windows may display a publisher warning. Verify the download against the release checksum before running it:
+
+```powershell
+Get-FileHash .\Western_Astrology_Calculator.exe -Algorithm SHA256
+```
+
+Compare the result with `SHA256SUMS.txt` on the release page.
+
+## Features
+
+| Workspace | Capabilities |
+| --- | --- |
+| **Natal chart** | Planetary positions, true lunar node, angles, house cusps, aspects, lunar phase, T-squares, grand trines and grand crosses |
+| **Synastry / composite** | Inter-chart aspects and planetary midpoint composites |
+| **Transits / returns** | Natal transit aspects, solar returns and secondary progressions |
+| **Ephemeris / research** | Planetary stations, exact aspect crossings between moving bodies or against natal positions, and historical time-series export |
+
+- Seven selectable house systems: Placidus, Whole Sign, Equal, Koch, Regiomontanus, Campanus and Porphyry.
+- Custom aspect orbs; Gregorian and Julian calendars; IANA time zones and numeric UTC offsets.
+- Local computations for input years 1000–2200 AD.
+- Optional location lookup with manual coordinates and time-zone confirmation.
+
+### Export formats
+
+| Format | Output |
+| --- | --- |
+| PDF | Monochrome, typeset natal chart record with positions, houses, aspects and lunar geometry |
+| JSON | Structured natal chart data for further analysis |
+| CSV | Ephemeris time series for spreadsheet or programmatic research |
 
 ## Run from source
 
-Python 3.11 is the supported build environment.
+Python 3.11 is the supported Windows build environment.
 
 ```powershell
 git clone https://github.com/f-ritz/western-astrology-calculator.git
 cd western-astrology-calculator
 py -3.11 -m venv .venv
-.venv\Scripts\Activate.ps1
-python -m pip install -r requirements.txt
-python astrology_gui_fixed.py
+.venv\Scripts\python.exe -m pip install -r requirements.txt
+.venv\Scripts\python.exe astrology_gui_fixed.py
 ```
 
-For command-line usage, run `python astrology_calculator.py --help`.
+### Command-line interface
 
-To test or build the Windows executable:
+The natal chart calculator can also run without the graphical interface.
 
 ```powershell
-python -m unittest discover -v
-python -m pip install pyinstaller==6.11.1
-python build_exe.py
+.venv\Scripts\python.exe astrology_calculator.py --date 2000-01-01 --time 12:00 --place Greenwich --lat 51.48 --lon 0 --zone +00:00 --pdf natal_chart.pdf --json natal_chart.json
 ```
 
-Build output: `dist/Western_Astrology_Calculator.exe`.
+Run `astrology_calculator.py --help` for the complete argument reference.
 
-## Calculation conventions
+### Development and Windows build
 
-- Tropical, geocentric Swiss Ephemeris / Moshier analytical positions; Gregorian or Julian calendar.
-- Historical dates before 1900 and Julian dates require a documented UTC offset. Modern IANA time zones are supported; future civil-time rules may change.
-- Unknown birth time uses noon as an estimate and omits houses and angles. Some house systems are unavailable at polar latitudes.
-- Composites use planetary midpoints; solar returns use the birth location; secondary progressions use day-for-year.
-- Exact-aspect searches bracket crossings at six-hour intervals and can miss tangential contacts. Historical coverage is spot-tested, not exhaustively validated.
+```powershell
+.venv\Scripts\python.exe -m unittest discover -v
+.venv\Scripts\python.exe -m pip install pyinstaller==6.11.1
+.venv\Scripts\python.exe build_exe.py
+```
+
+Alternatively, run `build.bat` to create the environment, test the engine and build the application.
+
+Output: `dist/Western_Astrology_Calculator.exe`. Release builds run automated numerical tests, verify the Windows icon resources and smoke-test the packaged executable before publication.
+
+## Calculation conventions and limitations
+
+- Tropical, geocentric positions using the Swiss Ephemeris Moshier analytical ephemeris; no separate ephemeris files required.
+- Dates before 1900 and all Julian dates require a documented numeric UTC offset. Modern time-zone calculations use IANA rules; future civil-time rules may change.
+- Unknown birth times use noon as an estimate and omit houses and angles. Certain house systems are unavailable at polar latitudes.
+- Composites use planetary midpoints; solar returns use the natal location; secondary progressions use day-for-year.
+- Exact-aspect searches bracket crossings at six-hour intervals and can miss tangential contacts. Historical coverage is spot-tested rather than exhaustively validated.
+- Location lookup sends the entered place query to an external geocoding service. No birth data is needed for lookup.
+
+## Repository
+
+- [Releases](https://github.com/f-ritz/western-astrology-calculator/releases) — Windows executables, checksums and release history.
+- [Issues](https://github.com/f-ritz/western-astrology-calculator/issues) — bug reports and feature requests.
+- [Dependency and distribution notice](DEPENDENCIES.md) — ephemeris, dependency and executable licensing.
 
 ## License
 
-Original application source: [MIT](LICENSE). Combined executable: AGPL-3.0 under the Swiss Ephemeris dependency terms. See [dependency and distribution notice](DEPENDENCIES.md).
-
----
-
-Astral Bureau · [astralbureau.com](https://astralbureau.com)
+The original application source is licensed under [MIT](LICENSE). The combined executable is distributed under **AGPL-3.0** due to the Swiss Ephemeris dependency. Matching source is available at the release tag and the accompanying PySwissEph source archive.

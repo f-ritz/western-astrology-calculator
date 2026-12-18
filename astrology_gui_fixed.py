@@ -1,4 +1,4 @@
-"""Astral Bureau desktop application; all calculations live in astro_core."""
+"""Western Astrology Calculator desktop application; all calculations live in astro_core."""
 import csv, json, sys, threading
 from datetime import date, datetime
 from pathlib import Path
@@ -40,7 +40,7 @@ class BirthForm(ttk.Frame):
             try:
                 from geopy.geocoders import Nominatim
                 from timezonefinder import TimezoneFinder
-                loc=Nominatim(user_agent="astral-bureau-western-astrology/3.0").geocode(query,exactly_one=True,timeout=15)
+                loc=Nominatim(user_agent=f"western-astrology-calculator/{VERSION}").geocode(query,exactly_one=True,timeout=15)
                 if not loc: raise ValueError("No location matched. Enter coordinates manually.")
                 zone=TimezoneFinder().timezone_at(lat=loc.latitude,lng=loc.longitude)
                 if not zone: raise ValueError("No time zone found. Enter coordinates and offset manually.")
@@ -55,17 +55,18 @@ class BirthForm(ttk.Frame):
 class App(tk.Tk):
     def __init__(self):
         super().__init__()
-        self.title("Astral Bureau | Western Astrology Calculator")
+        self.title("Western Astrology Calculator")
+        self.set_app_icon()
         self.geometry("1140x780"); self.minsize(980,680)
         self.option_add("*Font",("Segoe UI",10) if sys.platform=="win32" else ("TkDefaultFont",10))
         style=ttk.Style()
         if "vista" in style.theme_names(): style.theme_use("vista")
         style.configure("Heading.TLabel",font=("Segoe UI",12,"bold"))
-        style.configure("Brand.TLabel",font=("Segoe UI",20,"bold"))
+        style.configure("AppTitle.TLabel",font=("Segoe UI",20,"bold"))
         style.configure("TButton",padding=(12,7)); style.configure("TNotebook.Tab",padding=(16,8))
         top=ttk.Frame(self,padding=(20,14));top.pack(fill="x")
-        ttk.Label(top,text="ASTRAL BUREAU",style="Brand.TLabel").pack(anchor="w")
-        ttk.Label(top,text=f"Western astrology  /  Numerical chart workstation  /  v{VERSION}").pack(anchor="w",pady=(2,0))
+        ttk.Label(top,text="Western Astrology Calculator",style="AppTitle.TLabel").pack(anchor="w")
+        ttk.Label(top,text=f"Numerical chart workstation  /  v{VERSION}").pack(anchor="w",pady=(2,0))
         bar=ttk.Frame(self,padding=(20,0,20,10));bar.pack(fill="x")
         ttk.Label(bar,text="House system").pack(side="left")
         self.system=tk.StringVar(value="Placidus")
@@ -77,6 +78,16 @@ class App(tk.Tk):
         ttk.Label(self,textvariable=self.status,relief="sunken",padding=(10,6)).pack(fill="x",side="bottom")
         self.latest=None
         self.make_natal();self.make_compare();self.make_forecast();self.make_research()
+    def set_app_icon(self):
+        assets = Path(__file__).resolve().parent
+        if sys.platform == "win32":
+            try:
+                self.iconbitmap(default=str(assets / "icon.ico"))
+                return
+            except tk.TclError:
+                pass
+        self._app_icon = tk.PhotoImage(file=str(assets / "icon.png"))
+        self.iconphoto(True, self._app_icon)
     def orbs(self):
         o={a:float(v.get()) for a,v in self.orbvars.items()}
         if any(not 0<=v<=15 for v in o.values()):raise ValueError("Orbs must be 0–15 degrees.")
@@ -227,6 +238,9 @@ class App(tk.Tk):
 def main():
     if "--self-test" in sys.argv:
         import tempfile
+        assets = Path(__file__).resolve().parent
+        if not all((assets / name).is_file() for name in ("icon.ico", "icon.png")):
+            raise RuntimeError("Application icon resources are missing.")
         c=chart(Birth("Test","2000-01-01","12:00","Greenwich",51.48,0,"+00:00"))
         with tempfile.TemporaryDirectory() as d:
             p=write_pdf(c,Path(d)/"test.pdf")

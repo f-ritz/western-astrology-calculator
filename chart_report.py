@@ -1,4 +1,4 @@
-"""Text-only Astral Bureau chart records. No interpretation."""
+"""Text-only Western Astrology Calculator chart records. No interpretation."""
 from pathlib import Path
 from reportlab.pdfgen import canvas
 from reportlab.lib.pagesizes import letter
@@ -44,8 +44,8 @@ def chart_lines(c):
 def write_pdf(c,path):
     path=Path(path)
     pdf=canvas.Canvas(str(path),pagesize=letter)
-    pdf.setTitle("Astral Bureau | Natal Chart Record")
-    pdf.setAuthor("Astral Bureau")
+    pdf.setTitle("Western Astrology Calculator | Natal Chart Record")
+    pdf.setAuthor("Western Astrology Calculator")
     w,h=letter; page=0; y=0
     def new_page():
         nonlocal page,y
@@ -54,8 +54,8 @@ def write_pdf(c,path):
         pdf.setStrokeColorRGB(0,0,0)
         pdf.rect(31,31,w-62,h-62,stroke=1,fill=0)
         pdf.rect(35,35,w-70,h-70,stroke=1,fill=0)
-        pdf.setFont("Courier-Bold",17); pdf.drawString(49,h-61,"A S T R A L   B U R E A U")
-        pdf.setFont("Courier",10); pdf.drawString(49,h-79,"WESTERN ASTROLOGY / NATAL CHART RECORD")
+        pdf.setFont("Courier-Bold",17); pdf.drawString(49,h-61,"WESTERN ASTROLOGY CALCULATOR")
+        pdf.setFont("Courier",10); pdf.drawString(49,h-79,"NATAL CHART RECORD")
         pdf.line(49,h-89,w-49,h-89)
         pdf.setFont("Courier",8); pdf.drawString(49,47,"NUMERICAL RECORD / NO INTERPRETATION")
         pdf.drawRightString(w-49,47,f"PAGE {page:02d}")

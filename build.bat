@@ -1,7 +1,7 @@
 @echo off
 setlocal
 cd /d "%~dp0"
-title Astral Bureau - Western Astrology Calculator Builder
+title Western Astrology Calculator Builder
 py -3.11 -m venv .venv || goto :failed
 call .venv\Scripts\activate.bat || goto :failed
 python -m pip install -r requirements.txt pyinstaller==6.11.1 || goto :failed
