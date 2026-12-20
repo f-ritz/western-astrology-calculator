@@ -31,19 +31,30 @@ def download(path, urls):
                 time.sleep(attempt + 1)
     raise RuntimeError(f"{path}: " + "; ".join(errors))
 
+def download_job(job):
+    path, urls, fallback = job
+    try:
+        return download(path, urls)
+    except RuntimeError:
+        if fallback is None:
+            raise
+        print("Long file unavailable; trying short file:", fallback, flush=True)
+        return download(fallback, [f"{MIRROR}/{fallback}"])
+
 def main():
     jobs = []
     # 600-year main ephemeris blocks, covering the application's date range.
     for prefix in ("seas", "sepl", "semo"):
         for block in ("06", "12", "18"):
             name = f"{prefix}_{block}.se1"
-            jobs.append((name, [f"{UPSTREAM}/{name}"]))
+            jobs.append((name, [f"{UPSTREAM}/{name}"], None))
     for number in NUMBERED.values():
         stem = f"se{number:05d}" if number < 100000 else f"s{number}"
         path = f"ast{number // 1000}/{stem}.se1"
-        jobs.append((path, [f"{MIRROR}/{path}"]))
+        short = f"ast{number // 1000}/{stem}s.se1"
+        jobs.append((path, [f"{MIRROR}/{path}"], short))
     with ThreadPoolExecutor(max_workers=6) as pool:
-        records = list(pool.map(lambda job: download(*job), jobs))
+        records = list(pool.map(download_job, jobs))
     (EPHE_DIR / "manifest.json").write_text(json.dumps(records, indent=2) + "\n", encoding="utf-8")
     print(f"Prepared {len(records)} ephemeris files.")
 
