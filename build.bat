@@ -5,6 +5,8 @@ title Western Astrology Calculator Builder
 py -3.11 -m venv .venv || goto :failed
 call .venv\Scripts\activate.bat || goto :failed
 python -m pip install -r requirements.txt pyinstaller==6.11.1 || goto :failed
+python fetch_ephemeris.py || goto :failed
+set REQUIRE_EXTENDED_EPHEMERIS=1
 python -m unittest discover -v || goto :failed
 python build_exe.py || goto :failed
 start /wait "" "dist\Western_Astrology_Calculator.exe" --self-test

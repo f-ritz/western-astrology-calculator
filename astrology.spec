@@ -10,6 +10,10 @@ for asset in (icon, png):
         raise FileNotFoundError(f"Required application icon not found: {asset}")
 
 datas=[(str(icon), "."), (str(png), ".")]
+ephe=root / "ephe"
+if not (ephe / "manifest.json").is_file():
+    raise FileNotFoundError("Run fetch_ephemeris.py before building.")
+datas.append((str(ephe), "ephe"))
 binaries=[]; hidden=[]
 for package in ("timezonefinder","tzdata"):
     d,b,h=collect_all(package)

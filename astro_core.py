@@ -4,8 +4,9 @@ from datetime import datetime, timezone
 from zoneinfo import ZoneInfo
 from math import isfinite
 import swisseph as swe
+from minor_objects import additional_objects
 
-VERSION = "3.0.2"
+VERSION = "3.1.0"
 SIGNS = ("Aries","Taurus","Gemini","Cancer","Leo","Virgo","Libra","Scorpio","Sagittarius","Capricorn","Aquarius","Pisces")
 BODIES = {"Sun":swe.SUN,"Moon":swe.MOON,"Mercury":swe.MERCURY,"Venus":swe.VENUS,"Mars":swe.MARS,"Jupiter":swe.JUPITER,"Saturn":swe.SATURN,"Uranus":swe.URANUS,"Neptune":swe.NEPTUNE,"Pluto":swe.PLUTO,"True Node":swe.TRUE_NODE}
 SYSTEMS = {"Placidus":b"P","Whole sign":b"W","Equal":b"E","Koch":b"K","Regiomontanus":b"R","Campanus":b"C","Porphyry":b"O"}
@@ -136,13 +137,14 @@ def chart(b,system="Placidus",orbs=None,jd_override=None):
     jd,unknown,offset=utc_jd(b)
     if jd_override is not None: jd,unknown=jd_override,False
     p=positions(jd)
-    cusps=[]; angles={}
+    cusps=[]; angles={}; vertex=None
     if not unknown:
         try:
             c,a=swe.houses_ex(jd,b.latitude,b.longitude,SYSTEMS[system])
         except swe.Error as exc:
             raise ValueError("House system unavailable at this latitude; select Whole sign or Equal.") from exc
         cusps=list(c)
+        vertex=a[3]
         angles={"ASC":a[0],"MC":a[1],"DSC":(a[0]+180)%360,"IC":(a[1]+180)%360}
         for v in p.values(): v["house"]=house_of(v["longitude"],cusps)
     phase=(p["Moon"]["longitude"]-p["Sun"]["longitude"])%360
@@ -152,9 +154,10 @@ def chart(b,system="Placidus",orbs=None,jd_override=None):
     natal_aspects.extend({**row,"motion":"N/A"} for row in aspects(p,angle_points(angles),orbs))
     natal_aspects.sort(key=lambda row:row["orb"])
     pattern_points={**p,**angle_points({n:x for n,x in angles.items() if n in ("ASC","MC")})}
+    extra, unavailable = additional_objects(jd,p,angles,cusps,house_of,vertex)
     # Nearest of eight phase sectors, not an exact phase-event timestamp.
     return {"birth":asdict(b),"jd_ut":jd,"utc_offset_hours":offset,"unknown_time":unknown,"house_system":system,
-            "positions":p,"houses":cusps,"angles":angles,"aspects":natal_aspects,"patterns":patterns(pattern_points,orbs),
+            "positions":p,"additional_positions":extra,"additional_unavailable":unavailable,"houses":cusps,"angles":angles,"aspects":natal_aspects,"patterns":patterns(pattern_points,orbs),
             "moon_phase":{"elongation":phase,"sector":phases[int((phase+22.5)//45)%8]},
             "ephemeris":"Swiss Ephemeris / Moshier analytical","orbs":DEFAULT_ORBS if orbs is None else orbs}
 

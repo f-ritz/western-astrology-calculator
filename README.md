@@ -46,7 +46,7 @@ Compare the result with `SHA256SUMS.txt` on the release page.
 
 | Workspace | Capabilities |
 | --- | --- |
-| **Natal chart** | Planetary positions, true lunar node, angles, house cusps, aspects, lunar phase, T-squares, grand trines and grand crosses |
+| **Natal chart** | Planetary positions, true lunar node, angles, house cusps, aspects, lunar phase, T-squares, grand trines, grand crosses, and 41 additional objects/points |
 | **Synastry / composite** | Inter-chart aspects and planetary midpoint composites |
 | **Transits / returns** | Natal transit aspects, solar returns and secondary progressions |
 | **Ephemeris / research** | Planetary stations, exact aspect crossings between moving bodies or against natal positions, and historical time-series export |
@@ -56,12 +56,24 @@ Compare the result with `SHA256SUMS.txt` on the release page.
 - Local computations for input years 1000–2200 AD.
 - Optional location lookup with manual coordinates and time-zone confirmation.
 
+### Additional objects
+
+The natal chart displays the following separately from the existing planets and angles. These do not participate in the main chart's aspects, patterns, synastry, return, or research scans.
+
+- **Centaurs and main asteroids:** Chiron, Pholus, Ceres, Pallas, Juno, Vesta.
+- **Numbered minor planets:** Astraea, Hygiea, Psyche, Icarus, Prometheus, Hephaistos, Industria, Midas, Nemesis, Karma, Amor, Union, Sappho, Nessus, Eros.
+- **Trans-Neptunian objects:** Eris, Sedna, Orcus, Quaoar, Haumea, Makemake, Ixion.
+- **Lunar points:** mean north node, mean and osculating Black Moon Lilith, interpolated Black Moon Lilith and Priapus, true and mean south node.
+- **Angles and lots:** Vertex, Antivertex, Parts of Fortune, Spirit, Eros and Necessity (day/night reversal, Paulus conventions for Eros and Necessity). Unknown birth times omit these six calculated points.
+
+All available positions include tropical longitude, house when birth time is known, and motion where applicable. JSON also records latitude, speed, source, object category and permanent asteroid numbers where applicable.
+
 ### Export formats
 
 | Format | Output |
 | --- | --- |
-| PDF | Monochrome, typeset natal chart record with positions, houses, aspects and lunar geometry |
-| JSON | Structured natal chart data for further analysis |
+| PDF | Monochrome, typeset natal chart record with positions, houses, aspects, lunar geometry and a separate additional-object section |
+| JSON | Structured natal chart data, including separate additional_positions and additional_unavailable fields |
 | CSV | Ephemeris time series for spreadsheet or programmatic research |
 
 ## Run from source
@@ -73,6 +85,7 @@ git clone https://github.com/f-ritz/western-astrology-calculator.git
 cd western-astrology-calculator
 py -3.11 -m venv .venv
 .venv\Scripts\python.exe -m pip install -r requirements.txt
+.venv\Scripts\python.exe fetch_ephemeris.py
 .venv\Scripts\python.exe astrology_gui_fixed.py
 ```
 
@@ -109,7 +122,7 @@ Installer output: `dist/Western_Astrology_Calculator_Setup.exe`. Release builds 
 
 ## Calculation conventions and limitations
 
-- Tropical, geocentric positions using the Swiss Ephemeris Moshier analytical ephemeris; no separate ephemeris files required.
+- Tropical, geocentric major-planet positions use the Swiss Ephemeris Moshier analytical ephemeris. Additional physical objects use Swiss Ephemeris data files included in the Windows build. Source users run fetch_ephemeris.py once; optional data may be supplied using WESTERN_ASTROLOGY_EPHE_PATH. Missing files or out-of-range dates are reported as unavailable, never approximated.
 - Dates before 1900 and all Julian dates require a documented numeric UTC offset. Modern time-zone calculations use IANA rules; future civil-time rules may change.
 - Unknown birth times use noon as an estimate and omit houses and angles. Certain house systems are unavailable at polar latitudes.
 - Composites use planetary midpoints; solar returns use the natal location; secondary progressions use day-for-year.

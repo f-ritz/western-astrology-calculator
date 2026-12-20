@@ -1,4 +1,6 @@
 import tempfile
+import os
+from minor_objects import MAIN_MINOR, NUMBERED, LUNAR_POINTS, ANGLE_LOTS
 import unittest
 from pathlib import Path
 from astro_core import *
@@ -62,6 +64,36 @@ class Calculations(unittest.TestCase):
             p=write_pdf(c,Path(d)/"test.pdf")
             self.assertTrue(p.read_bytes().startswith(b"%PDF"))
         self.assertEqual(len(list(range_positions(2451545,2451546))),22)
+    def test_additional_objects_are_separate(self):
+        c=chart(birth())
+        extra=c["additional_positions"]
+        missing=c["additional_unavailable"]
+        required=set(MAIN_MINOR)|set(NUMBERED)|set(LUNAR_POINTS)|set(ANGLE_LOTS)|{"True South Node","Mean South Node"}
+        self.assertEqual(set(extra)|set(missing),required)
+        self.assertFalse(set(extra)&set(c["positions"]))
+        self.assertFalse(set(extra)&set(missing))
+        self.assertTrue(all(0<=p["longitude"]<360 and 1<=p["house"]<=12 for p in extra.values()))
+        self.assertTrue(all(x["a"] not in extra and x["b"] not in extra for x in c["aspects"]))
+        self.assertAlmostEqual(separation(extra["True South Node"]["longitude"],c["positions"]["True Node"]["longitude"]),180)
+        self.assertAlmostEqual(separation(extra["Vertex"]["longitude"],extra["Antivertex"]["longitude"]),180)
+        for t in ("12:00","00:00"):
+            x=chart(birth(t=t))
+            p=x["positions"]; e=x["additional_positions"]
+            sign=1 if (p["Sun"]["longitude"]-x["angles"]["ASC"])%360 >= 180 else -1
+            self.assertAlmostEqual(e["Part of Fortune"]["longitude"],(x["angles"]["ASC"]+sign*(p["Moon"]["longitude"]-p["Sun"]["longitude"]))%360)
+            self.assertAlmostEqual(e["Part of Spirit"]["longitude"],(x["angles"]["ASC"]+sign*(p["Sun"]["longitude"]-p["Moon"]["longitude"]))%360)
+        u=chart(birth(t=""))
+        self.assertTrue(set(ANGLE_LOTS).issubset(u["additional_unavailable"]))
+        self.assertTrue(all("house" not in p for p in u["additional_positions"].values()))
+        if os.environ.get("REQUIRE_EXTENDED_EPHEMERIS"):
+            self.assertFalse(missing,missing)
+            for name,num in NUMBERED.items():
+                self.assertEqual(extra[name]["minor_planet_number"],num)
+                self.assertIn("file-based",extra[name]["source"])
+            # Independent direct Swiss Ephemeris comparison for representative bodies.
+            for name, ident in (("Ceres",swe.CERES),("Eros",swe.AST_OFFSET+433),("Eris",swe.AST_OFFSET+136199)):
+                v,_=swe.calc_ut(c["jd_ut"],ident,swe.FLG_SWIEPH|swe.FLG_SPEED)
+                self.assertAlmostEqual(extra[name]["longitude"],v[0]%360,places=7)
     def test_station(self):
         rows=station_scan(2451545,2451911,("Mercury",))
         self.assertGreaterEqual(len(rows),4)

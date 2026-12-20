@@ -38,7 +38,28 @@ def chart_lines(c):
     for n,group in c["patterns"]: out.append(("text",f"{n}: {', '.join(group)}"))
     if not c["patterns"]: out.append(("text","No T-square, grand trine or grand cross within orbs."))
     out += [("text","Orbs (angle: allowed deviation, degrees):"),
-            ("text",", ".join(f"{a}: {o}" for a,o in c["orbs"].items())),("head","END OF RECORD")]
+            ("text",", ".join(f"{a}: {o}" for a,o in c["orbs"].items()))]
+    out += [("head","06 / ADDITIONAL OBJECTS"),
+            ("text","Separate positions; excluded from major-planet aspects/patterns."),
+            ("text","R = retrograde; D = direct; - = not applicable.")]
+    extra=c.get("additional_positions",{})
+    missing=c.get("additional_unavailable",{})
+    categories=("Centaurs and major asteroids","Other numbered minor planets",
+                "Trans-Neptunian objects","Lunar points","Angles and lots")
+    for category in categories:
+        out.append(("text",category.upper()))
+        out.append(("text",f"{'OBJECT':<30}{'POSITION':<24}{'HOUSE':>6}{'MOTION':>8}"))
+        out.append(("rule",""))
+        for name,p in extra.items():
+            if p["category"] != category: continue
+            motion = "-" if p["retrograde"] is None else ("R" if p["retrograde"] else "D")
+            out.append(("text",f"{name:<30}{zodiac(p['longitude']):<24}{str(p.get('house','-')):>6}{motion:>8}"))
+        for name,p in missing.items():
+            if p["category"] == category:
+                out.append(("text",f"{name}: unavailable ({p['reason']})"))
+    out += [("text","Additional-object source: Swiss Ephemeris data files and calculated points."),
+            ("text","Lots use day/night reversal. Unknown times omit Vertex and lots."),
+            ("head","END OF RECORD")]
     return out
 
 def write_pdf(c,path):
@@ -66,7 +87,7 @@ def write_pdf(c,path):
     for kind,s in chart_lines(c):
         s=ascii_text(s)
         if kind=="head":
-            if s=="04 / NATAL ASPECTS" or y<100: new_page()
+            if s in ("04 / NATAL ASPECTS","06 / ADDITIONAL OBJECTS") or y<100: new_page()
             section=s
             y-=8; pdf.setFont("Courier-Bold",11); pdf.drawString(49,y,s); y-=17
         elif kind=="rule":

@@ -60,3 +60,6 @@ temp/
 *.tmp
 
 # OneDrive / user-specific desktop noise not relevant
+
+# Ephemeris files downloaded from documented upstream sources
+/ephe/

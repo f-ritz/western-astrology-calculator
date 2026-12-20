@@ -8,6 +8,7 @@ from astro_core import (Birth, chart, zodiac, utc_jd, utc_label, positions, aspe
                         composite, transits, solar_return, progressed_jd, station_scan,
                         range_positions, aspect_scan, chart_points, BODIES, ASPECT_NAMES, SYSTEMS, DEFAULT_ORBS, VERSION)
 from chart_report import write_pdf, chart_lines
+from minor_objects import MAIN_MINOR, NUMBERED, LUNAR_POINTS, ANGLE_LOTS
 
 class BirthForm(ttk.Frame):
     def __init__(self,parent,title):
@@ -128,7 +129,7 @@ class App(tk.Tk):
         self.show(self.nout,"Calculating…")
         self.latest=chart(self.natal.get(),self.system.get(),self.orbs())
         self.show(self.nout,"\n".join(("\n" if k=="head" else "")+s if k!="rule" else "-"*62 for k,s in chart_lines(self.latest)))
-        self.status.set("Natal chart calculated. PDF and JSON export available.")
+        self.status.set(f"Natal chart calculated. {len(self.latest['additional_positions'])} additional positions; {len(self.latest['additional_unavailable'])} unavailable. PDF and JSON ready.")
     def pdf(self):
         if self.latest is None:raise ValueError("Calculate a natal chart first.")
         p=filedialog.asksaveasfilename(defaultextension=".pdf",filetypes=[("PDF document","*.pdf")],initialfile="natal_chart.pdf")
@@ -242,6 +243,9 @@ def main():
         if not all((assets / name).is_file() for name in ("icon.ico", "icon.png")):
             raise RuntimeError("Application icon resources are missing.")
         c=chart(Birth("Test","2000-01-01","12:00","Greenwich",51.48,0,"+00:00"))
+        required=set(MAIN_MINOR)|set(NUMBERED)|set(LUNAR_POINTS)|set(ANGLE_LOTS)|{"True South Node","Mean South Node"}
+        if not required.issubset(c["additional_positions"]):
+            raise RuntimeError("Packaged ephemeris data missing: "+str(c["additional_unavailable"]))
         with tempfile.TemporaryDirectory() as d:
             p=write_pdf(c,Path(d)/"test.pdf")
             if not p.exists() or abs(c["positions"]["Sun"]["longitude"]-280.37)>0.1:raise RuntimeError("Smoke test failed.")
